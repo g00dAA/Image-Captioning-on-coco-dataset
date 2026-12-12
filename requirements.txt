@@ -1,0 +1,14 @@
+# Python 3.12. Install torch from the CUDA index that matches your driver, e.g.
+#   uv pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+# Then: uv pip install -r requirements.txt
+# pycocoevalcap needs Java (e.g. apt install default-jre-headless) for its tokenizer and METEOR.
+torch==2.14.1
+torchvision==0.29.1
+transformers==5.27.0
+pycocoevalcap==1.2
+numpy
+pandas
+pillow
+matplotlib
+tqdm
+pytest

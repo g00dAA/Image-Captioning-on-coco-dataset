@@ -1,0 +1,15 @@
+# Environment
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data, feature caches and run outputs live on the Linux side (~/data/...) and are only symlinked here
+/data
+/features
+/outputs
+/checkpoints
+*.pt
+*.pth
+*.npy
