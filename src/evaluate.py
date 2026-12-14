@@ -119,6 +119,7 @@ def evaluate_file(captions_path, split: str, out_dir=None, spice: bool = False, 
     metrics, per_image = score_captions(preds, references(data[split]), spice=spice)
     metrics["copied_from_train"] = copied_share(preds, (c for im in data["train"] for c in im.captions))
     out_dir = Path(out_dir or Path(captions_path).parent)
+    out_dir.mkdir(parents=True, exist_ok=True)
     stem = Path(captions_path).stem
     tag = stem.removeprefix("captions_") if stem.startswith("captions_") else split
     write_json(out_dir / f"metrics_{tag}.json", {"captions": str(captions_path), "split": split, **metrics})

@@ -2,10 +2,12 @@
 
     python -m src.qualitative --runs run_a --out outputs/run_a/qualitative_test.png
     python -m src.qualitative --runs run_a run_d --out results/qualitative.png   # compare two runs
+    python -m src.qualitative --runs run_a run_d --decoding greedy beam5_lp0.5 --out results/qualitative.png
 
 Images are picked by the per-image CIDEr of the *last* run listed (the best run, when comparing): some from the top
 tenth, some from the middle and some from the bottom tenth (failure cases), with a fixed seed. Only Karpathy test
-images are shown, never training images.
+images are shown, never training images. `--decoding` takes one name for all runs or one per run (each run's
+captions_test_<decoding>.json and per_image_test_<decoding>.json).
 """
 from __future__ import annotations
 
@@ -40,7 +42,8 @@ def pick_images(cider: dict[int, float], per_group: int, seed: int) -> list[tupl
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", nargs="+", required=True)
-    ap.add_argument("--decoding", default="greedy", help="captions_test_<decoding>.json of each run")
+    ap.add_argument("--decoding", nargs="+", default=["greedy"],
+                    help="captions_test_<decoding>.json: one name for all runs, or one per run")
     ap.add_argument("--labels", nargs="+", default=None, help="one label per run (default: the run names)")
     ap.add_argument("--per-group", type=int, default=3)
     ap.add_argument("--n-refs", type=int, default=2)
@@ -48,13 +51,18 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     labels = args.labels or args.runs
+    if len(labels) != len(args.runs):
+        ap.error("--labels needs one label per run")
+    decodings = args.decoding * len(args.runs) if len(args.decoding) == 1 else args.decoding
+    if len(decodings) != len(args.runs):
+        ap.error("--decoding needs one name, or one per run")
 
     test = {im.cocoid: im for im in load_karpathy()["test"]}
     caps, cider = [], []
-    for run in args.runs:
+    for run, decoding in zip(args.runs, decodings):
         d = OUTPUT_DIR / run
-        caps.append({it["image_id"]: it["caption"] for it in read_json(d / f"captions_test_{args.decoding}.json")})
-        cider.append({int(k): v for k, v in read_json(d / f"per_image_test_{args.decoding}.json")["CIDEr"].items()})
+        caps.append({it["image_id"]: it["caption"] for it in read_json(d / f"captions_test_{decoding}.json")})
+        cider.append({int(k): v for k, v in read_json(d / f"per_image_test_{decoding}.json")["CIDEr"].items()})
     picks = pick_images(cider[-1], args.per_group, args.seed)
 
     cols = args.per_group

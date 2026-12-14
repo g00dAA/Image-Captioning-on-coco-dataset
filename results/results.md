@@ -1,13 +1,31 @@
-# Results (interim, 2026-12-14)
+# Results (final, 2026-12-15)
 
-Work in progress: Steps 1–5 of the improvement plan are done; Run D (`run_d`) is the current best. Every number below was produced by the code in this repository;
-the run records are in `results/runs/<run>/` (config, training log, summary, metrics, bootstrap reports), copied from
-`outputs/` by `scripts/collect_results.sh`.
+Steps 1–5 of the improvement plan are done, and Run D (`run_d`) is the final run. Every number below was produced by
+the code in this repository, except the published results in the section marked as such. The run records are in
+`results/runs/<run>/` (config, training log, summary, metrics, bootstrap reports), copied from `outputs/` by
+`scripts/collect_results.sh`. Example captions: `qualitative.png`.
 
 - **Data:** COCO 2014 images, Karpathy split (train 113,287 / val 5,000 / test 5,000 images, 5 reference captions each).
 - **Metrics:** BLEU-1–4, METEOR, ROUGE-L and CIDEr-D from `pycocoevalcap` (PTB tokenizer). Papers often report them ×100.
 - **Rules:** settings (epoch, decoding) are chosen on val; test is scored once per final run. 95% confidence intervals
   come from a paired bootstrap over images on per-image CIDEr (10,000 resamples, `src/bootstrap.py`).
+
+## Summary: what each step changed (Karpathy test)
+
+Each run changes one thing from the run before it. Test CIDEr uses the decoding chosen on val for each run; the gain
+is the paired bootstrap difference against the previous step, with its 95% CI.
+
+| Step | Run | What changed | Decoding (chosen on val) | Test CIDEr [95% CI] | Gain [95% CI] |
+|---|---|---|---|---|---|
+| 1 | Run A (`run_a`) | The 2024 model and recipe, measured with caption metrics (the baseline) | greedy | 0.7030 [0.6866, 0.7199] | — |
+| 2–3 | Run B (`run_b`) | Data pipeline fixed (full Karpathy train, no augmentation, train-only vocabulary), plus beam search | beam 5, lp 0.5 | 0.9027 [0.8831, 0.9218] | +0.1997 [+0.1828, +0.2163] vs A |
+| 4 | Run C (`run_c3`) | Training recipe: checkpoint on val CIDEr, AdamW with warmup and cosine decay, label smoothing 0.1 | beam 3, lp 0.5 | 0.9722 [0.9520, 0.9925] | +0.0696 [+0.0547, +0.0846] vs B |
+| 5 | Run D (`run_d`) | Frozen CLIP ViT-B/32 image features instead of InceptionV3 | beam 5, lp 0.5 | **1.1561 [1.1345, 1.1775]** | +0.1839 [+0.1663, +0.2014] vs C |
+| | | **All steps: Run D vs Run A** | | | **+0.4531 [+0.4342, +0.4729]** |
+
+Run B's gain splits into the data pipeline alone (greedy vs greedy, +0.1260 [+0.1112, +0.1409]) and beam search
+(+0.0737 [+0.0594, +0.0876] on Run B). The model is the 2024 one (10.0–10.3M parameters) in every final run; the
+larger Transformer tried in Step 4 (C4) did worse and was dropped.
 
 ## Runs
 
@@ -104,7 +122,39 @@ Distinct = share of the 5,000 captions that are unique; copied = share identical
 | `run_c4` | beam 3, lp 1 | 9.93 | 0.573 | 0.568 |
 | `run_d` | beam 5, lp 0.5 | 9.38 | 0.651 | 0.519 |
 
-## Status
+## Published results, for context only
+
+These numbers are copied from the papers (arXiv versions, read 2026-12-15); they were **not** produced or reproduced
+here. All are single models on the Karpathy test split, trained with cross-entropy unless marked, and printed ×100 as
+in the papers. Image features, decoder size, training length, tuning and seeds differ from this repo (the SCST paper
+reports the best of 4 seeds, for example), so they are not a ranking.
+
+| Paper | Model | Image features | Training, decoding | BLEU-4 | METEOR | CIDEr |
+|---|---|---|---|---|---|---|
+| Xu et al., 2015, *Show, Attend and Tell* (Table 1) | LSTM with soft attention | VGG conv features, 14×14×512, not fine-tuned | cross-entropy; decoding not stated | 24.3 | 23.90 | not reported |
+| Rennie et al., 2017, *Self-critical Sequence Training* (Table 4) | Att2in (LSTM with attention) | ResNet-101 grid, 14×14×2048 | cross-entropy, beam | 31.3 | 26.0 | 101.3 |
+| Rennie et al., 2017 (Table 4) | Att2in | ResNet-101 grid, 14×14×2048 | **SCST** (CIDEr reward), beam | 33.3 | 26.3 | 111.4 |
+| Anderson et al., 2018, *Bottom-Up and Top-Down Attention* (Table 1) | their ResNet baseline | ResNet-101 grid, 10×10 | cross-entropy, beam 5 | 33.4 | 26.1 | 105.4 |
+| Anderson et al., 2018 (Table 1) | Up-Down | Faster R-CNN regions (ResNet-101, Visual Genome) | cross-entropy, beam 5 | 36.2 | 27.0 | 113.5 |
+| Anderson et al., 2018 (Table 1) | Up-Down | Faster R-CNN regions | **CIDEr optimization**, beam 5 | 36.3 | 27.7 | 120.1 |
+| Mokady et al., 2021, *ClipCap* (Table 1) | Transformer mapping network + frozen GPT-2 (43M trained parameters) | frozen CLIP image encoder (variant not stated) | cross-entropy; decoding not stated | 33.53 | 27.45 | 113.08 |
+
+For reference, Run D on the same ×100 scale: BLEU-4 36.18, METEOR 27.69, CIDEr 115.61 (beam 5, lp 0.5;
+cross-entropy only, one seed, 10.0M trained parameters, CLIP ViT-B/32 frozen).
+
+## Limitations and what was not done
+
+- **One seed per run.** The confidence intervals cover the choice of test images, not training randomness; a
+  second seed could move a run by more than the smaller gaps (C3 vs C2, for example).
+- **SCST was written but never run.** `src/scst.py` and `src/cider_reward.py` are unit-tested
+  (`tests/test_scst.py`), but no result here comes from SCST (decision of 2026-12-14: finish with Run D).
+- Run D's val CIDEr was still rising at its last epoch (12); longer training is untested.
+- C4 (the larger Transformer) was tried only at C2's peak learning rate (1e-3); a lower one is untested.
+- The image backbones are frozen and computed on the fly from the JPEGs (no disk space for a feature cache), so
+  each image batch is reused for 5 caption steps (as in the Keras example). Fine-tuning the backbone is untested.
+- No SPICE scores, no LSTM baseline, no demo app.
+
+## Notes per step
 
 - **Run C = `run_c3`**: the 2024 model trained with AdamW, warmup and cosine decay, label smoothing 0.1, the
   checkpoint chosen on val CIDEr, decoded with beam 3 and length penalty 0.5. Test CIDEr 0.9722 [0.9520, 0.9925]:

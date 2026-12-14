@@ -1,14 +1,14 @@
-# Python 3.12. Install torch from the CUDA index that matches your driver, e.g.
+# Python 3.12. Versions are the ones the results were produced with.
+# Install torch from the CUDA index that matches your driver first, e.g.
 #   uv pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
 # Then: uv pip install -r requirements.txt
 # pycocoevalcap needs Java (e.g. apt install default-jre-headless) for its tokenizer and METEOR.
 torch==2.14.1
 torchvision==0.29.1
-transformers==5.27.0
+transformers==5.27.0      # CLIP ViT-B/32 (Run D); downloads openai/clip-vit-base-patch32 (605 MB) on first use
+huggingface-hub==2.7.0    # installed with transformers; the tests use it to find the CLIP download
 pycocoevalcap==1.2
-numpy
-pandas
-pillow
-matplotlib
-tqdm
-pytest
+numpy==2.5.4
+pillow==13.0.0
+matplotlib==3.11.2
+pytest==9.2.0
