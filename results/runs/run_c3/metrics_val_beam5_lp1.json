@@ -1,0 +1,16 @@
+{
+  "captions": "outputs/run_c3/captions_val_beam5_lp1.json",
+  "split": "val",
+  "BLEU-1": 0.6980684986061192,
+  "BLEU-2": 0.5274840481263717,
+  "BLEU-3": 0.3927150831599525,
+  "BLEU-4": 0.29344758276159927,
+  "METEOR": 0.25225811782151913,
+  "ROUGE-L": 0.5241547055058003,
+  "CIDEr": 0.9353130117421632,
+  "n_images": 5000,
+  "mean_length": 10.044,
+  "vocab_used": 662,
+  "distinct_captions": 0.605,
+  "copied_from_train": 0.5386
+}

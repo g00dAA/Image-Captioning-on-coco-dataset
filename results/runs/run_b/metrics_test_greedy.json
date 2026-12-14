@@ -1,0 +1,16 @@
+{
+  "captions": "outputs/run_b/captions_test_greedy.json",
+  "split": "test",
+  "BLEU-1": 0.6860385358857499,
+  "BLEU-2": 0.5076416823995881,
+  "BLEU-3": 0.35984501027206106,
+  "BLEU-4": 0.25285996507158626,
+  "METEOR": 0.2298621065286335,
+  "ROUGE-L": 0.49719486317756784,
+  "CIDEr": 0.8290069295528057,
+  "n_images": 5000,
+  "mean_length": 9.6222,
+  "vocab_used": 591,
+  "distinct_captions": 0.6476,
+  "copied_from_train": 0.2846
+}

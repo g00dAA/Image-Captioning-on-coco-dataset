@@ -1,0 +1,12 @@
+== run_c2/per_image_val_greedy -> run_c3/per_image_val_greedy
+  B - A +0.0081 [-0.0049, +0.0211]  (share of resamples with B <= A: 0.1074)
+== run_c2/per_image_val_beam3_lp0.5 -> run_c3/per_image_val_beam3_lp0.5
+  B - A +0.0130 [-0.0010, +0.0270]  (share of resamples with B <= A: 0.0331)
+== run_c3/per_image_val_greedy -> run_c4/per_image_val_greedy
+  B - A -0.0228 [-0.0365, -0.0092]  (share of resamples with B <= A: 0.9995)
+== run_c3/per_image_val_beam3_lp0.5 -> run_c4/per_image_val_beam3_lp1
+  B - A -0.0212 [-0.0366, -0.0059]  (share of resamples with B <= A: 0.9966)
+== run_c2/per_image_val_beam3_lp0.5 -> run_c4/per_image_val_beam3_lp1
+  B - A -0.0082 [-0.0228, +0.0064]  (share of resamples with B <= A: 0.8622)
+== run_b/per_image_val_beam5_lp0.5 -> run_c3/per_image_val_beam3_lp0.5
+  B - A +0.0704 [+0.0552, +0.0856]  (share of resamples with B <= A: 0.0000)

@@ -1,0 +1,19 @@
+{
+  "select_on": "loss",
+  "best_epoch": 12,
+  "best": {
+    "epoch": 12,
+    "lr": 0.001,
+    "train_loss": 2.46075,
+    "train_acc": 0.48924,
+    "val_loss": 2.42659,
+    "val_acc": 0.49288,
+    "val_cider": 0.81761,
+    "epoch_seconds": 975.6,
+    "peak_mem_mib": 1669.0
+  },
+  "epochs_run": 12,
+  "checkpoint": "checkpoints/run_b/best.pt",
+  "best_val_cider_epoch": 8,
+  "stopped": "interrupted during epoch 13 by a Windows Update restart (2026-12-12 03:29); kept as is, not resumed (decision 2026-12-12). Early stopping (patience 3) had not fired. Written by hand from log.csv because train.py never reached its end; the epoch-8 weights (best val CIDEr) were not kept."
+}

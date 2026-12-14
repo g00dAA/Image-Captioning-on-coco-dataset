@@ -1,0 +1,61 @@
+{
+  "run": "run_b",
+  "backbone": "inception_v3",
+  "feature_cache": null,
+  "seed": 42,
+  "min_count": 5,
+  "max_words": 20,
+  "batch_size": 32,
+  "captions_per_image": 5,
+  "lr": 0.001,
+  "epochs": 20,
+  "patience": 3,
+  "num_workers": 6,
+  "val_workers": 3,
+  "max_batches": null,
+  "limit_images": null,
+  "select_on": "loss",
+  "log_val_cider": true,
+  "optimizer": "adam",
+  "weight_decay": 0.0,
+  "warmup_steps": 0,
+  "schedule": "constant",
+  "label_smoothing": 0.0,
+  "model": {
+    "name": "keras2024",
+    "vocab_size": 10092,
+    "feat_dim": 2048,
+    "embed_dim": 256,
+    "units": 256,
+    "encoder_heads": 1,
+    "decoder_heads": 8,
+    "max_len": 22
+  },
+  "features": {
+    "backbone": "inception_v3",
+    "description": "torchvision inception_v3 IMAGENET1K_V1, frozen, eval mode, Mixed_7c 8x8 grid; JPEG -> 299x299 bilinear (no antialias) -> [-1, 1]",
+    "tokens": 64,
+    "dim": 2048,
+    "cache": null
+  },
+  "steps_per_epoch": 17705,
+  "n_params": 10315372,
+  "n_train_images": 113287,
+  "n_train_captions": 566747,
+  "n_val_images": 5000,
+  "n_val_captions": 25010,
+  "vocab_len": 10092,
+  "distinct_train_words": 28514,
+  "train_captions_truncated": 0.00596915378466935,
+  "git": {
+    "commit": "d888f44daf4b186921b7afd997524a5bda89b195",
+    "branch": "improvements",
+    "dirty": true
+  },
+  "env": {
+    "torch": "2.14.1+cu126",
+    "cuda": "12.6",
+    "device": "NVIDIA GeForce GTX 1660 Ti",
+    "time": "2026-12-11T23:39:03"
+  }
+}

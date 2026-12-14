@@ -1,0 +1,95 @@
+# Results (interim, 2026-12-14)
+
+Work in progress: Steps 1–4 of the improvement plan. Every number below was produced by the code in this repository;
+the run records are in `results/runs/<run>/` (config, training log, summary, metrics, bootstrap reports), copied from
+`outputs/` by `scripts/collect_results.sh`.
+
+- **Data:** COCO 2014 images, Karpathy split (train 113,287 / val 5,000 / test 5,000 images, 5 reference captions each).
+- **Metrics:** BLEU-1–4, METEOR, ROUGE-L and CIDEr-D from `pycocoevalcap` (PTB tokenizer). Papers often report them ×100.
+- **Rules:** settings (epoch, decoding) are chosen on val; test is scored once per final run. 95% confidence intervals
+  come from a paired bootstrap over images on per-image CIDEr (10,000 resamples, `src/bootstrap.py`).
+
+## Runs
+
+| Run | Change from the previous run | Params | Epochs run (best) | Checkpoint chosen on |
+|---|---|---|---|---|
+| `run_a` | The 2024 notebook's model and recipe, ported to PyTorch: frozen InceptionV3 8×8 grid features, 1-layer Transformer encoder and decoder; 70,000 captions sampled from Karpathy train, image augmentation, vocabulary from the sample, Adam 1e-3, greedy decoding. Only fixes: a seed, Karpathy train as the source, one `fit()` call | 10.3M | 11 (8) | val loss (own 20% split) |
+| `run_b` | Fixed data pipeline: all 113,287 train images with 5 captions each per epoch, no augmentation, train-only vocabulary (10,092 words), 20-word cap; same model and optimizer. Cut short by a Windows Update restart during epoch 13; the epoch-12 checkpoint was kept | 10.3M | 12 (12) | val loss |
+| `run_c1` | Choose the checkpoint and early-stop on greedy val CIDEr | 10.3M | 12 (9) | val CIDEr |
+| `run_c2` | AdamW (weight decay 0.01), 2,000 warmup steps, cosine decay over 12 epochs | 10.3M | 12 (11) | val CIDEr |
+| `run_c3` | Label smoothing 0.1 | 10.3M | 12 (12) | val CIDEr |
+| `run_c4` | Pre-norm Transformer (d_model 512, 8 heads, 1 encoder and 3 decoder layers, dropout 0.1), C3's recipe | 22.0M | 12 (12) | val CIDEr |
+
+Beam search: beam size 3 or 5, length penalty 0, 0.5 or 1 (`scripts/sweep_val.sh`); the best setting on val is shown.
+
+## Test (Karpathy test, 5,000 images)
+
+| Run | Decoding | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | METEOR | ROUGE-L | CIDEr [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| `run_a` | greedy | 0.6592 | 0.4730 | 0.3256 | 0.2214 | 0.2095 | 0.4736 | 0.7030 [0.6866, 0.7199] |
+| `run_b` | greedy | 0.6860 | 0.5076 | 0.3598 | 0.2529 | 0.2299 | 0.4972 | 0.8290 [0.8110, 0.8472] |
+| `run_b` | beam 5, lp 0.5 | 0.6982 | 0.5260 | 0.3898 | 0.2900 | 0.2412 | 0.5150 | 0.9027 [0.8831, 0.9218] |
+
+The C runs have not been scored on test yet: test is used once, for the final Run C.
+
+## Val (Karpathy val, 5,000 images)
+
+Val chose both the checkpoint and the decoding, so these numbers are slightly optimistic.
+
+| Run | Decoding | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | METEOR | ROUGE-L | CIDEr |
+|---|---|---|---|---|---|---|---|---|
+| `run_a` | greedy | 0.6627 | 0.4756 | 0.3249 | 0.2184 | 0.2102 | 0.4755 | 0.6987 |
+| `run_b` | greedy | 0.6871 | 0.5105 | 0.3616 | 0.2538 | 0.2310 | 0.4996 | 0.8176 |
+| `run_b` | beam 5, lp 0.5 | 0.6962 | 0.5216 | 0.3829 | 0.2829 | 0.2395 | 0.5113 | 0.8790 |
+| `run_c1` | greedy | 0.6940 | 0.5177 | 0.3700 | 0.2612 | 0.2306 | 0.5030 | 0.8344 |
+| `run_c1` | beam 3, lp 1 | 0.6888 | 0.5129 | 0.3736 | 0.2726 | 0.2390 | 0.5086 | 0.8632 |
+| `run_c2` | greedy | 0.7093 | 0.5350 | 0.3883 | 0.2794 | 0.2408 | 0.5147 | 0.8989 |
+| `run_c2` | beam 3, lp 0.5 | 0.7174 | 0.5449 | 0.4050 | 0.3006 | 0.2477 | 0.5254 | 0.9364 |
+| `run_c3` | greedy | 0.7093 | 0.5372 | 0.3918 | 0.2813 | 0.2423 | 0.5181 | 0.9070 |
+| **`run_c3`** | **beam 3, lp 0.5** | **0.7216** | **0.5502** | **0.4116** | **0.3082** | **0.2497** | **0.5285** | **0.9494** |
+| `run_c4` | greedy | 0.7058 | 0.5308 | 0.3855 | 0.2782 | 0.2393 | 0.5147 | 0.8842 |
+| `run_c4` | beam 3, lp 1 | 0.6964 | 0.5251 | 0.3900 | 0.2903 | 0.2496 | 0.5225 | 0.9282 |
+
+## Paired differences in CIDEr (95% CI)
+
+| Comparison | Split | Decoding | Difference |
+|---|---|---|---|
+| B − A | test | greedy | +0.1260 [+0.1112, +0.1409] |
+| B beam − B greedy | test | beam 5 lp 0.5 vs greedy | +0.0737 [+0.0594, +0.0876] |
+| B beam − A | test | beam 5 lp 0.5 vs greedy | +0.1997 [+0.1828, +0.2163] |
+| C1 − B | val | greedy | +0.0169 [+0.0026, +0.0309] |
+| C1 − B | val | best beam each | −0.0158 [−0.0300, −0.0013] |
+| C2 − B | val | greedy | +0.0813 [+0.0671, +0.0958] |
+| C2 − C1 | val | greedy | +0.0645 [+0.0501, +0.0792] |
+| C2 − B | val | best beam each | +0.0574 [+0.0424, +0.0726] |
+| C3 − C2 | val | greedy | +0.0081 [−0.0049, +0.0211] |
+| C3 − C2 | val | best beam each | +0.0130 [−0.0010, +0.0270] |
+| C3 − B | val | best beam each | +0.0704 [+0.0552, +0.0856] |
+| C4 − C3 | val | greedy | −0.0228 [−0.0365, −0.0092] |
+| C4 − C3 | val | best beam each | −0.0212 [−0.0366, −0.0059] |
+| C4 − C2 | val | best beam each | −0.0082 [−0.0228, +0.0064] |
+
+Reports: `runs/run_b/bootstrap_test.txt`, `runs/run_c2/bootstrap_val.txt`, `runs/run_c4/bootstrap_val.txt`.
+
+## Caption variety (val, best decoding)
+
+Distinct = share of the 5,000 captions that are unique; copied = share identical to a training caption.
+
+| Run | Decoding | Mean length (words) | Distinct | Copied from train |
+|---|---|---|---|---|
+| `run_a` | greedy | 9.48 | 0.460 | 0.257 |
+| `run_b` | beam 5, lp 0.5 | 9.33 | 0.479 | 0.558 |
+| `run_c2` | beam 3, lp 0.5 | 9.42 | 0.628 | 0.502 |
+| `run_c3` | beam 3, lp 0.5 | 9.38 | 0.624 | 0.523 |
+| `run_c4` | beam 3, lp 1 | 9.93 | 0.573 | 0.568 |
+
+## Status
+
+- **Best so far: `run_c3`**: the 2024 model trained with AdamW, warmup and cosine decay, label smoothing 0.1, the
+  checkpoint chosen on val CIDEr, decoded with beam 3 and length penalty 0.5. It is the candidate for the final Run C;
+  its test score is pending.
+- C1 was mixed (better greedy, worse beam) and was kept by a rule fixed before it ran. C2 gave the largest gain of
+  Step 4. C3's gain is small (the CI touches 0) and was kept by a rule fixed before it ran.
+- C4, a larger Transformer, did worse than C3 despite a lower val loss (2.282 vs 2.401), with less varied captions. It
+  used C2's peak learning rate (1e-3); a lower one is untested.
+- Next (not started): score the final Run C on test once; then CLIP image features (Step 5).

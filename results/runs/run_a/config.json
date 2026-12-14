@@ -1,0 +1,45 @@
+{
+  "run": "run_a",
+  "seed": 42,
+  "n_captions": 70000,
+  "vocab_size": 10000,
+  "max_len": 40,
+  "val_fraction": 0.2,
+  "batch_size": 32,
+  "lr": 0.001,
+  "epochs": 20,
+  "patience": 3,
+  "no_augment": false,
+  "num_workers": 6,
+  "max_batches": null,
+  "model": {
+    "name": "keras2024",
+    "vocab_size": 10000,
+    "feat_dim": 2048,
+    "embed_dim": 256,
+    "units": 256,
+    "encoder_heads": 1,
+    "decoder_heads": 8,
+    "max_len": 40
+  },
+  "backbone": "inception_v3 (torchvision IMAGENET1K_V1, frozen, eval mode), JPEG -> 299x299 per step",
+  "n_params": 10272784,
+  "n_train_images": 43835,
+  "n_val_images": 10959,
+  "n_train_captions": 56035,
+  "n_val_captions": 13965,
+  "vocab_len": 10000,
+  "distinct_words_in_sample": 11725,
+  "captions_truncated": 12,
+  "git": {
+    "commit": "d888f44daf4b186921b7afd997524a5bda89b195",
+    "branch": "improvements",
+    "dirty": true
+  },
+  "env": {
+    "torch": "2.14.1+cu126",
+    "cuda": "12.6",
+    "device": "NVIDIA GeForce GTX 1660 Ti",
+    "time": "2026-12-11T20:12:57"
+  }
+}

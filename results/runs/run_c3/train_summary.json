@@ -1,0 +1,19 @@
+{
+  "select_on": "cider",
+  "best_epoch": 12,
+  "best": {
+    "epoch": 12,
+    "lr": "1.74e-05",
+    "train_loss": 3.27418,
+    "train_acc": 0.52135,
+    "val_loss": 2.40118,
+    "val_acc": 0.50939,
+    "val_cider": 0.90706,
+    "epoch_seconds": 975.7,
+    "peak_mem_mib": 1668
+  },
+  "epochs_run": 12,
+  "checkpoint": "checkpoints/run_c3/best.pt",
+  "best_val_cider_epoch": null,
+  "resumes": []
+}
