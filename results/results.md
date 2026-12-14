@@ -1,6 +1,6 @@
 # Results (interim, 2026-12-14)
 
-Work in progress: Steps 1–4 of the improvement plan. Every number below was produced by the code in this repository;
+Work in progress: Steps 1–4 of the improvement plan are done; Run C (`run_c3`) is the current best. Every number below was produced by the code in this repository;
 the run records are in `results/runs/<run>/` (config, training log, summary, metrics, bootstrap reports), copied from
 `outputs/` by `scripts/collect_results.sh`.
 
@@ -29,8 +29,10 @@ Beam search: beam size 3 or 5, length penalty 0, 0.5 or 1 (`scripts/sweep_val.sh
 | `run_a` | greedy | 0.6592 | 0.4730 | 0.3256 | 0.2214 | 0.2095 | 0.4736 | 0.7030 [0.6866, 0.7199] |
 | `run_b` | greedy | 0.6860 | 0.5076 | 0.3598 | 0.2529 | 0.2299 | 0.4972 | 0.8290 [0.8110, 0.8472] |
 | `run_b` | beam 5, lp 0.5 | 0.6982 | 0.5260 | 0.3898 | 0.2900 | 0.2412 | 0.5150 | 0.9027 [0.8831, 0.9218] |
+| Run C (`run_c3`) | greedy | 0.7102 | 0.5354 | 0.3885 | 0.2793 | 0.2420 | 0.5180 | 0.9146 [0.8955, 0.9340] |
+| **Run C (`run_c3`)** | **beam 3, lp 0.5** | **0.7219** | **0.5520** | **0.4136** | **0.3096** | **0.2511** | **0.5302** | **0.9722 [0.9520, 0.9925]** |
 
-The C runs have not been scored on test yet: test is used once, for the final Run C.
+Run C is `run_c3`, chosen on val among C1–C4 and scored on test once (2026-12-14). C1, C2 and C4 are not scored on test.
 
 ## Val (Karpathy val, 5,000 images)
 
@@ -57,6 +59,10 @@ Val chose both the checkpoint and the decoding, so these numbers are slightly op
 | B − A | test | greedy | +0.1260 [+0.1112, +0.1409] |
 | B beam − B greedy | test | beam 5 lp 0.5 vs greedy | +0.0737 [+0.0594, +0.0876] |
 | B beam − A | test | beam 5 lp 0.5 vs greedy | +0.1997 [+0.1828, +0.2163] |
+| Run C − B | test | greedy | +0.0856 [+0.0713, +0.0999] |
+| Run C − B | test | best beam each (beam 3 lp 0.5 vs beam 5 lp 0.5) | +0.0696 [+0.0547, +0.0846] |
+| Run C beam − Run C greedy | test | beam 3 lp 0.5 vs greedy | +0.0576 [+0.0456, +0.0695] |
+| Run C beam − A | test | beam 3 lp 0.5 vs greedy | +0.2693 [+0.2524, +0.2861] |
 | C1 − B | val | greedy | +0.0169 [+0.0026, +0.0309] |
 | C1 − B | val | best beam each | −0.0158 [−0.0300, −0.0013] |
 | C2 − B | val | greedy | +0.0813 [+0.0671, +0.0958] |
@@ -69,7 +75,7 @@ Val chose both the checkpoint and the decoding, so these numbers are slightly op
 | C4 − C3 | val | best beam each | −0.0212 [−0.0366, −0.0059] |
 | C4 − C2 | val | best beam each | −0.0082 [−0.0228, +0.0064] |
 
-Reports: `runs/run_b/bootstrap_test.txt`, `runs/run_c2/bootstrap_val.txt`, `runs/run_c4/bootstrap_val.txt`.
+Reports: `runs/run_b/bootstrap_test.txt`, `runs/run_c3/bootstrap_test.txt`, `runs/run_c2/bootstrap_val.txt`, `runs/run_c4/bootstrap_val.txt`.
 
 ## Caption variety (val, best decoding)
 
@@ -85,11 +91,11 @@ Distinct = share of the 5,000 captions that are unique; copied = share identical
 
 ## Status
 
-- **Best so far: `run_c3`**: the 2024 model trained with AdamW, warmup and cosine decay, label smoothing 0.1, the
-  checkpoint chosen on val CIDEr, decoded with beam 3 and length penalty 0.5. It is the candidate for the final Run C;
-  its test score is pending.
+- **Run C = `run_c3`**: the 2024 model trained with AdamW, warmup and cosine decay, label smoothing 0.1, the
+  checkpoint chosen on val CIDEr, decoded with beam 3 and length penalty 0.5. Test CIDEr 0.9722 [0.9520, 0.9925]:
+  +0.070 over Run B's best and +0.269 over the 2024 recipe (Run A, 0.7030), with the same model size (10.3M).
 - C1 was mixed (better greedy, worse beam) and was kept by a rule fixed before it ran. C2 gave the largest gain of
   Step 4. C3's gain is small (the CI touches 0) and was kept by a rule fixed before it ran.
 - C4, a larger Transformer, did worse than C3 despite a lower val loss (2.282 vs 2.401), with less varied captions. It
   used C2's peak learning rate (1e-3); a lower one is untested.
-- Next (not started): score the final Run C on test once; then CLIP image features (Step 5).
+- Next (not started): CLIP image features (Step 5, Run D), with Run C's decoder and recipe.

@@ -1,0 +1,20 @@
+== run_b/per_image_test_greedy -> run_c3/per_image_test_greedy
+CIDEr on 5000 images, 95% percentile bootstrap (10000 resamples)
+  A 0.8290 [0.8110, 0.8472]  outputs/run_b/per_image_test_greedy.json
+  B 0.9146 [0.8955, 0.9340]  outputs/run_c3/per_image_test_greedy.json
+  B - A +0.0856 [+0.0713, +0.0999]  (share of resamples with B <= A: 0.0000)
+== run_b/per_image_test_beam5_lp0.5 -> run_c3/per_image_test_beam3_lp0.5
+CIDEr on 5000 images, 95% percentile bootstrap (10000 resamples)
+  A 0.9027 [0.8831, 0.9218]  outputs/run_b/per_image_test_beam5_lp0.5.json
+  B 0.9722 [0.9520, 0.9925]  outputs/run_c3/per_image_test_beam3_lp0.5.json
+  B - A +0.0696 [+0.0547, +0.0846]  (share of resamples with B <= A: 0.0000)
+== run_c3/per_image_test_greedy -> run_c3/per_image_test_beam3_lp0.5
+CIDEr on 5000 images, 95% percentile bootstrap (10000 resamples)
+  A 0.9146 [0.8955, 0.9340]  outputs/run_c3/per_image_test_greedy.json
+  B 0.9722 [0.9520, 0.9925]  outputs/run_c3/per_image_test_beam3_lp0.5.json
+  B - A +0.0576 [+0.0456, +0.0695]  (share of resamples with B <= A: 0.0000)
+== run_a/per_image_test_greedy -> run_c3/per_image_test_beam3_lp0.5
+CIDEr on 5000 images, 95% percentile bootstrap (10000 resamples)
+  A 0.7030 [0.6866, 0.7199]  outputs/run_a/per_image_test_greedy.json
+  B 0.9722 [0.9520, 0.9925]  outputs/run_c3/per_image_test_beam3_lp0.5.json
+  B - A +0.2693 [+0.2524, +0.2861]  (share of resamples with B <= A: 0.0000)
