@@ -10,7 +10,7 @@ for run in "$@"; do
     src="outputs/$run" dst="results/runs/$run"
     [[ -d "$src" ]] || { echo "no $src" >&2; exit 1; }
     mkdir -p "$dst"
-    for f in "$src"/{config.json,train_summary.json,log.csv,metrics_*.json,bootstrap_*.txt}; do
+    for f in "$src"/{config.json,train_summary.json,log.csv,metrics_*.json,bootstrap*.txt}; do
         [[ -e "$f" ]] && cp "$f" "$dst/"
     done
     echo "$run: $(ls "$dst" | wc -l) files"

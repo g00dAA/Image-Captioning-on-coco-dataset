@@ -1,0 +1,16 @@
+{
+  "captions": "outputs/run_d/captions_test_beam5_lp0.5.json",
+  "split": "test",
+  "BLEU-1": 0.7662551969482498,
+  "BLEU-2": 0.6082121421793409,
+  "BLEU-3": 0.47038603211653923,
+  "BLEU-4": 0.3618426912534585,
+  "METEOR": 0.27694438358565887,
+  "ROUGE-L": 0.5671459852274134,
+  "CIDEr": 1.156091948806668,
+  "n_images": 5000,
+  "mean_length": 9.3324,
+  "vocab_used": 737,
+  "distinct_captions": 0.6542,
+  "copied_from_train": 0.52
+}

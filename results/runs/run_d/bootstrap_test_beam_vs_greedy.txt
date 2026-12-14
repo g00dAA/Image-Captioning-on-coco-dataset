@@ -1,0 +1,5 @@
+== test: run_d greedy -> run_d beam5_lp0.5
+CIDEr on 5000 images, 95% percentile bootstrap (10000 resamples)
+  A 1.1003 [1.0798, 1.1211]  outputs/run_d/per_image_test_greedy.json
+  B 1.1561 [1.1345, 1.1775]  outputs/run_d/per_image_test_beam5_lp0.5.json
+  B - A +0.0558 [+0.0415, +0.0704]  (share of resamples with B <= A: 0.0000)
