@@ -124,6 +124,7 @@ Each module explains its options with `--help`.
 | `scripts/` | One script per run, the val sweep, the data download, collecting results |
 | `tests/` | Unit tests (pytest) |
 | `results/` | Results write-up, run records and the figure |
+| `LICENSE` | MIT license |
 
 ## Limitations
 
@@ -136,7 +137,8 @@ Each module explains its options with `--help`.
 ## Credits
 
 - The 2024 model code closely follows the official Keras example
-  [Image Captioning](https://keras.io/examples/vision/image_captioning/) by A_K_Nain.
+  [Image Captioning](https://keras.io/examples/vision/image_captioning/) by A_K_Nain (from
+  [keras-team/keras-io](https://github.com/keras-team/keras-io), Apache License 2.0).
 - MS COCO: Lin et al., 2014, *Microsoft COCO: Common Objects in Context*. The Karpathy split: Karpathy and Fei-Fei,
   2015, *Deep Visual-Semantic Alignments for Generating Image Descriptions*.
 - Metrics: [`pycocoevalcap`](https://github.com/salaniz/pycocoevalcap), the COCO caption evaluation toolkit (Chen et
@@ -146,3 +148,8 @@ Each module explains its options with `--help`.
   torchvision's ImageNet weights.
 - SCST: Rennie et al., 2017, *Self-critical Sequence Training for Image Captioning*; the mean-of-other-samples
   baseline: Luo, 2020, *A Better Variant of Self-Critical Sequence Training*.
+
+## License
+
+MIT; see [`LICENSE`](LICENSE). The COCO images and captions, the CLIP and InceptionV3 weights and the Keras example
+keep their own licenses and terms.
