@@ -4,8 +4,9 @@ A model that writes a one-sentence caption for a photo, trained on MS COCO. This
 
 - **2024: the original notebook** (`image_captioning_on_coco_dataset.ipynb`, TensorFlow/Keras). It trains a frozen
   InceptionV3 image encoder with a 1-layer Transformer encoder and a 1-layer Transformer decoder on 70,000 COCO 2017
-  captions. The notebook's outputs are stripped; `image captioning results.pdf` has screenshots of its one executed
-  run. Both files are kept unchanged as the record of the 2024 work.
+  captions. The notebook is kept unchanged as the record of the 2024 work; its outputs are stripped. Screenshots of
+  its one executed run (training logs, loss plot, two sample captions) were in `image captioning results.pdf`, which
+  is no longer in the current files but is still in the git history (commit `d888f44`).
 - **2026: the follow-up** (`src/`, PyTorch). It ports the 2024 model, measures it with the standard caption metrics
   (BLEU, METEOR, ROUGE-L, CIDEr) on the standard Karpathy test split, and then improves it one step at a time, with
   a confidence interval for every gain.
@@ -40,11 +41,12 @@ random from the top, middle and bottom tenth by Run D's CIDEr, so the bottom row
 ### A note on the 2024 numbers
 
 The 2024 notebook reported only **masked next-token accuracy under teacher forcing** (best val 0.4365) and loss
-(best val 3.0505), on its own random 80/20 split of 70,000 captions. These numbers show how often the model guesses
+(best val 3.0505), on its own random 80/20 split of 70,000 captions (from the screenshots of its run). These numbers show how often the model guesses
 the next word of a human caption. They do not measure the captions the model writes, and they cannot be compared
 with caption metrics or with papers. The notebook also sampled its captions from COCO train2017, which contains
-most of COCO val2014, where the Karpathy val and test images come from; and the 2024 weights were not saved. So Run A trains the same model and recipe again on Karpathy train only and gives
-the 2024 approach a proper score: test CIDEr 0.7030.
+most of COCO val2014, where the Karpathy val and test images come from; and the 2024 weights were not saved. So
+Run A trains the same model and recipe again on Karpathy train only and gives the 2024 approach a proper score: test
+CIDEr 0.7030.
 
 ## Setup
 
@@ -110,7 +112,7 @@ Each module explains its options with `--help`.
 
 | Path | Contents |
 |---|---|
-| `image_captioning_on_coco_dataset.ipynb`, `image captioning results.pdf` | The 2024 notebook and its results, unchanged |
+| `image_captioning_on_coco_dataset.ipynb` | The 2024 notebook, unchanged |
 | `src/data.py` | Karpathy split, caption cleaning, vocabulary |
 | `src/models/keras2024.py` | The 2024 model, ported to PyTorch with the Keras layer sizes and defaults |
 | `src/models/transformer.py` | A standard pre-norm Transformer (tried in Step 4 as C4, dropped) |
